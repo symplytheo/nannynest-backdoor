@@ -9,19 +9,17 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('NannyNest API')
     .setDescription(
-      'The NannyNest API - A comprehensive caregiving platform connecting nannies with clients. Features include authentication, profile management, KYC verification, bookings, real-time chat, payments, childcare journal, emergency alerts, and surveillance integration.',
+      'The NannyNest API - A comprehensive caregiving platform connecting nannies with clients. Features include authentication, profile management, KYC verification, bookings, real-time chat with WebSocket support, payments, and childcare journal tracking.',
     )
     .setVersion('1.0')
     .addTag('Authentication', 'User authentication and registration')
     .addTag('Users', 'User profile and search operations')
     .addTag('KYC', 'Know Your Customer verification for nannies')
     .addTag('Bookings', 'Job booking and scheduling')
-    .addTag('Chat', 'Real-time messaging')
+    .addTag('Chat', 'Real-time messaging with WebSocket support')
     .addTag('Wallet', 'Financial transactions and earnings')
     .addTag('Payments', 'Payment processing and escrow')
     .addTag('Care Journal', 'Daily childcare activity tracking')
-    .addTag('Emergency & Safety', 'SOS alerts and health information')
-    .addTag('Surveillance / Body Cam', 'Live streaming and incident reporting')
     .addTag('Admin', 'Administrative operations')
     .addTag('Notifications', 'Push notifications and alerts')
     .addBearerAuth(
