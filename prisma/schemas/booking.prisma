@@ -1,0 +1,155 @@
+// Booking & Job Schema
+
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+enum CancellationReason {
+  CLIENT_CANCELLED
+  NANNY_CANCELLED
+  EMERGENCY
+  NO_SHOW
+  OTHER
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  
+  clientId  String
+  nannyId   String
+  
+  // Relations through junction tables
+  clients   BookingAsClient[]
+  nannies   BookingAsNanny[]
+  
+  status    BookingStatus @default(REQUESTED)
+  
+  // Booking details
+  startTime    DateTime
+  endTime      DateTime
+  location     String
+  latitude     Float?
+  longitude    Float?
+  
+  // Children
+  childrenIds  String[] // Array of child IDs
+  
+  // Pay
+  hourlyRate   Decimal @db.Decimal(10, 2)
+  totalAmount  Decimal @db.Decimal(10, 2)
+  
+  // Special instructions
+  instructions String? @db.Text
+  
+  // Cancellation
+  cancelledAt     DateTime?
+  cancelledBy     String? // User ID
+  cancellationReason CancellationReason?
+  cancellationNote   String? @db.Text
+  
+  // Tracking
+  actualStartTime DateTime?
+  actualEndTime   DateTime?
+  
+  // Relations
+  chat        Chat?
+  journal     CareJournal?
+  payment     Payment?
+  reviews     Review[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([clientId])
+  @@index([nannyId])
+  @@index([status])
+  @@index([startTime])
+  @@map("bookings")
+}
+
+// Junction tables for many-to-many relationships
+model BookingAsClient {
+  userId    String
+  bookingId String
+  user      User    @relation(fields: [userId], references: [id])
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  
+  @@id([userId, bookingId])
+  @@map("booking_clients")
+}
+
+model BookingAsNanny {
+  userId    String
+  bookingId String
+  user      User    @relation(fields: [userId], references: [id])
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  
+  @@id([userId, bookingId])
+  @@map("booking_nannies")
+}
+
+model CareJournal {
+  id        String   @id @default(cuid())
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  
+  entries   JournalEntry[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([bookingId])
+  @@map("care_journals")
+}
+
+model JournalEntry {
+  id            String      @id @default(cuid())
+  journalId     String
+  journal       CareJournal @relation(fields: [journalId], references: [id], onDelete: Cascade)
+  
+  timestamp     DateTime    @default(now())
+  type          String      // "MEAL", "NAP", "DIAPER", "ACTIVITY", "MOOD", "NOTE"
+  
+  // Content
+  title         String?
+  description   String?     @db.Text
+  mediaUrls     String[]    // Photos/videos
+  
+  // Structured data (stored as JSON)
+  metadata      Json?       // { "mealType": "lunch", "napDuration": 120, etc. }
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([journalId])
+  @@index([timestamp])
+  @@map("journal_entries")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  
+  reviewerId String
+  reviewer   User    @relation("ReviewGiver", fields: [reviewerId], references: [id])
+  
+  revieweeId String
+  reviewee   User    @relation("ReviewReceiver", fields: [revieweeId], references: [id])
+  
+  rating     Int     // 1-5
+  comment    String? @db.Text
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([bookingId])
+  @@index([reviewerId])
+  @@index([revieweeId])
+  @@map("reviews")
+}

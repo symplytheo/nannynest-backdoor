@@ -1,98 +1,437 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NannyNest API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NannyNest is a comprehensive caregiving platform backend built with NestJS, connecting nannies with clients in a secure, efficient, and user-friendly way.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 🚀 Features
 
-## Description
+### MVP Phase 1 (Implemented)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- ✅ **Authentication System**
+  - Local registration/login with JWT
+  - Google OAuth integration
+  - Refresh token mechanism
+  - Role-based access control (NANNY, CLIENT, ADMIN)
 
-## Project setup
+- ✅ **User Management**
+  - User profiles with location
+  - Nanny profiles (experience, rates, availability)
+  - Client profiles with children management
+  - Advanced nanny search with filters
 
-```bash
-$ npm install
-```
+- ✅ **KYC & Verification**
+  - Document upload system
+  - Skills and certifications
+  - Multi-stage verification workflow
+  - Background check integration ready
 
-## Compile and run the project
+- ✅ **Database Schema**
+  - Complete relational models for all features
+  - Booking system
+  - Chat/Messaging
+  - Wallet & Payments
+  - Care Journal
+  - Notifications
+  - Reviews & Ratings
 
-```bash
-# development
-$ npm run start
+## 📋 Tech Stack
 
-# watch mode
-$ npm run start:dev
+- **Framework**: NestJS (TypeScript)
+- **Database**: PostgreSQL
+- **ORM**: Prisma 7
+- **Authentication**: JWT + Passport (Local & Google OAuth)
+- **Password Hashing**: bcryptjs
+- **Real-time**: WebSockets ready (Socket.io)
 
-# production mode
-$ npm run start:prod
-```
+## 🛠️ Installation
 
-## Run tests
+### Prerequisites
 
-```bash
-# unit tests
-$ npm run test
+- Node.js (v18 or higher)
+- PostgreSQL (v14 or higher)
+- npm or yarn
 
-# e2e tests
-$ npm run test:e2e
+### Setup Steps
 
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+1. **Install dependencies**
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+2. **Configure environment variables**
 
-## Resources
+   Update `.env` file with your credentials:
 
-Check out a few resources that may come in handy when working with NestJS:
+```env
+DATABASE_URL="postgresql://username@localhost:5432/nannynest"
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+JWT_SECRET="your-super-secret-jwt-key-change-in-production"
+JWT_EXPIRES_IN="15m"
+REFRESH_TOKEN_SECRET="your-super-secret-refresh-token-key"
+REFRESH_TOKEN_EXPIRES_IN="7d"
 
-## Support
+GOOGLE_CLIENT_ID="your-google-client-id"
+GOOGLE_CLIENT_SECRET="your-google-client-secret"
+GOOGLE_CALLBACK_URL="http://localhost:3000/auth/google/callback"
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+PORT=3000
+NODE_ENV="development"
+```
 
-## Stay in touch
+3. **Set up the database**
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```bash
+# Create database (if not exists)
+createdb nannynest
 
-## License
+# Run Prisma migrations
+npx prisma migrate dev
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+# Generate Prisma Client
+npx prisma generate
+```
+
+4. **Start the development server**
+
+```bash
+npm run start:dev
+```
+
+The API will be available at `http://localhost:3000`
+
+## 📚 API Documentation
+
+### Authentication Endpoints
+
+#### Register
+
+```http
+POST /auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "securePassword123",
+  "role": "CLIENT" | "NANNY"
+}
+```
+
+#### Login
+
+```http
+POST /auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "securePassword123"
+}
+```
+
+#### Google OAuth
+
+```http
+GET /auth/google
+# Redirects to Google OAuth consent screen
+
+GET /auth/google/callback
+# Callback URL after Google authentication
+```
+
+#### Refresh Token
+
+```http
+POST /auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "your-refresh-token"
+}
+```
+
+### User Endpoints (Protected)
+
+All user endpoints require authentication header:
+
+```
+Authorization: Bearer <access-token>
+```
+
+#### Get Current User Profile
+
+```http
+GET /users/me
+```
+
+#### Update Profile
+
+```http
+PUT /users/profile
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "bio": "Experienced childcare provider",
+  "city": "Lagos",
+  "state": "Lagos State",
+  "address": "123 Main St"
+}
+```
+
+#### Create Nanny Profile
+
+```http
+POST /users/nanny-profile
+Content-Type: application/json
+
+{
+  "experience": 5,
+  "hourlyRate": 2500,
+  "availability": {
+    "monday": ["9:00-17:00"],
+    "tuesday": ["9:00-17:00"]
+  },
+  "specialties": ["Newborn care", "Special needs"],
+  "languages": ["English", "Yoruba"],
+  "maxTravelRadius": 15
+}
+```
+
+#### Update Nanny Profile
+
+```http
+PUT /users/nanny-profile
+Content-Type: application/json
+
+{
+  "hourlyRate": 3000,
+  "isAvailable": true
+}
+```
+
+#### Create Client Profile
+
+```http
+POST /users/client-profile
+Content-Type: application/json
+
+{
+  "householdInfo": "Family of 4 with 2 young children"
+}
+```
+
+#### Add Child
+
+```http
+POST /users/children
+Content-Type: application/json
+
+{
+  "name": "Emma",
+  "dateOfBirth": "2020-05-15",
+  "gender": "Female",
+  "allergies": "Peanuts",
+  "specialNeeds": "None"
+}
+```
+
+#### Search Nannies
+
+```http
+GET /users/nannies/search?city=Lagos&minRate=2000&maxRate=5000&minExperience=3&specialties=Newborn care
+```
+
+Query parameters:
+
+- `city`: Filter by city
+- `minRate`: Minimum hourly rate
+- `maxRate`: Maximum hourly rate
+- `minExperience`: Minimum years of experience
+- `specialties`: Comma-separated specialties
+
+### KYC Endpoints (Nanny Only)
+
+#### Create KYC Record
+
+```http
+POST /kyc
+Content-Type: application/json
+
+{
+  "skills": ["CPR", "First Aid", "Newborn Care"],
+  "hasDriverLicense": true,
+  "hasCar": false
+}
+```
+
+#### Upload Document
+
+```http
+POST /kyc/documents
+Content-Type: application/json
+
+{
+  "type": "GOVERNMENT_ID",
+  "fileUrl": "https://storage.example.com/documents/id.pdf",
+  "fileName": "drivers_license.pdf"
+}
+```
+
+Document types:
+
+- `GOVERNMENT_ID`
+- `DRIVERS_LICENSE`
+- `PASSPORT`
+- `CERTIFICATE`
+- `BACKGROUND_CHECK`
+- `CPR_CERTIFICATE`
+- `FIRST_AID_CERTIFICATE`
+- `OTHER`
+
+#### Get KYC Status
+
+```http
+GET /kyc
+```
+
+#### Submit for Review
+
+```http
+POST /kyc/submit
+```
+
+## 🗂️ Project Structure
+
+```
+src/
+├── auth/                 # Authentication module
+│   ├── decorators/       # Custom decorators (GetUser, Roles)
+│   ├── dto/             # Data transfer objects
+│   ├── guards/          # Auth guards (JWT, Google, Roles)
+│   ├── interfaces/      # TypeScript interfaces
+│   └── strategies/      # Passport strategies
+├── users/               # User management
+├── kyc/                 # KYC & verification
+├── bookings/            # Booking system (ready for implementation)
+├── chat/                # Real-time messaging (WebSocket ready)
+├── wallet/              # Wallet & transactions
+├── payments/            # Payment processing (Paystack integration ready)
+├── notifications/       # Push & email notifications
+├── admin/               # Admin dashboard
+└── common/              # Shared modules (Prisma service)
+```
+
+## 🗄️ Database Schema
+
+The database includes:
+
+- **Users & Authentication**: User accounts with OAuth support
+- **Profiles**: Role-specific profiles (Nanny, Client)
+- **KYC**: Verification documents and status
+- **Bookings**: Job requests and scheduling
+- **Chat**: Real-time messaging between users
+- **Wallet**: Financial transactions and escrow
+- **Care Journal**: Daily activity logs during sessions
+- **Reviews**: Ratings and feedback system
+- **Notifications**: System alerts
+
+## 🔐 Security Features
+
+- Password hashing with bcrypt (10 salt rounds)
+- JWT access tokens (15min expiry)
+- Refresh tokens (7 days expiry)
+- Role-based access control
+- OAuth 2.0 with Google
+- Input validation ready (class-validator)
+
+## 📝 Next Steps for Full Implementation
+
+### Phase 2 - Bookings
+
+- [ ] Implement booking creation and management
+- [ ] Add availability conflict checking
+- [ ] Real-time booking notifications
+- [ ] Booking status workflow
+
+### Phase 3 - Payments
+
+- [ ] Integrate Paystack for payments
+- [ ] Implement escrow system
+- [ ] Payout processing for nannies
+- [ ] Transaction history
+
+### Phase 4 - Chat & Real-time
+
+- [ ] WebSocket implementation for chat
+- [ ] File upload for media
+- [ ] Read receipts and typing indicators
+- [ ] Push notifications
+
+### Phase 5 - Care Journal
+
+- [ ] Daily log entries (meals, naps, activities)
+- [ ] Photo/video uploads
+- [ ] Parent read-only access
+- [ ] Export/share functionality
+
+### Phase 6 - Reviews & Ratings
+
+- [ ] Post-booking review system
+- [ ] Rating calculations
+- [ ] Review moderation
+- [ ] Trust & safety features
+
+### Phase 7 - Admin Dashboard
+
+- [ ] KYC review panel
+- [ ] User management
+- [ ] Dispute resolution
+- [ ] Analytics and reporting
+
+## 🧪 Testing
+
+```bash
+# Unit tests
+npm run test
+
+# E2E tests
+npm run test:e2e
+
+# Test coverage
+npm run test:cov
+```
+
+## 📦 Useful Prisma Commands
+
+```bash
+# View database in browser
+npx prisma studio
+
+# Reset database (development only!)
+npx prisma migrate reset
+
+# Create new migration
+npx prisma migrate dev --name migration_name
+
+# Check migration status
+npx prisma migrate status
+```
+
+## 🤝 Contributing
+
+This is a foundational implementation. To continue development:
+
+1. Choose a module from "Next Steps"
+2. Implement DTOs, services, and controllers
+3. Add proper validation with class-validator
+4. Write tests
+5. Update this README
+
+## 📄 License
+
+MIT
+
+## 👨‍💻 Author
+
+Built for NannyNest - The Future of Caregiving Connections

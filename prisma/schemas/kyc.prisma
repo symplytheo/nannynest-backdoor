@@ -1,0 +1,71 @@
+// KYC & Verification Schema
+
+enum KYCStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum DocumentType {
+  GOVERNMENT_ID
+  DRIVERS_LICENSE
+  PASSPORT
+  CERTIFICATE
+  BACKGROUND_CHECK
+  CPR_CERTIFICATE
+  FIRST_AID_CERTIFICATE
+  OTHER
+}
+
+model KYC {
+  id        String    @id @default(cuid())
+  userId    String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  status    KYCStatus @default(PENDING)
+  
+  // Documents
+  documents KYCDocument[]
+  
+  // Background check
+  backgroundCheckStatus String? // "PENDING", "CLEAR", "FLAGGED"
+  backgroundCheckDate   DateTime?
+  
+  // Skills & questionnaire
+  skills           String[] // ["CPR", "First Aid", "Newborn Care"]
+  hasDriverLicense Boolean  @default(false)
+  hasCar           Boolean  @default(false)
+  
+  // Review
+  reviewedBy    String?   // Admin user ID
+  reviewedAt    DateTime?
+  rejectionNote String?   @db.Text
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([status])
+  @@map("kyc")
+}
+
+model KYCDocument {
+  id        String       @id @default(cuid())
+  kycId     String
+  kyc       KYC          @relation(fields: [kycId], references: [id], onDelete: Cascade)
+  
+  type      DocumentType
+  fileUrl   String
+  fileName  String
+  
+  isVerified Boolean   @default(false)
+  verifiedAt DateTime?
+  verifiedBy String?   // Admin user ID
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([kycId])
+  @@map("kyc_documents")
+}

@@ -1,0 +1,75 @@
+// User & Authentication Schema
+
+enum UserRole {
+  NANNY
+  CLIENT
+  ADMIN
+}
+
+enum AccountProvider {
+  LOCAL
+  GOOGLE
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  phone     String?  @unique
+  password  String?  // Nullable for OAuth users
+  
+  role      UserRole @default(CLIENT)
+  provider  AccountProvider @default(LOCAL)
+  providerId String? // Google ID, etc.
+  
+  isVerified       Boolean @default(false)
+  profileCompleted Boolean @default(false)
+  isActive         Boolean @default(true)
+  
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  profile       Profile?
+  nannyProfile  NannyProfile?
+  clientProfile ClientProfile?
+  kyc           KYC?
+  
+  // Bookings
+  bookingsAsClient BookingAsClient[]
+  bookingsAsNanny  BookingAsNanny[]
+  
+  // Chat
+  messages        Message[]
+  chatParticipants ChatParticipant[]
+  
+  // Wallet
+  wallet          Wallet?
+  transactions    Transaction[]
+  
+  // Notifications
+  notifications   Notification[]
+  
+  // Reviews
+  reviewsGiven    Review[] @relation("ReviewGiver")
+  reviewsReceived Review[] @relation("ReviewReceiver")
+  
+  @@index([email])
+  @@index([phone])
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  
+  @@index([userId])
+  @@index([token])
+  @@map("refresh_tokens")
+}
