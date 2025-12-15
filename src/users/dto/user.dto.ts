@@ -1,64 +1,64 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsNumber, IsArray, IsOptional, IsDateString, Min, Max } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IsString, IsNumber, IsArray, IsOptional, IsDateString, Min, Max } from "class-validator";
 
 export class UpdateProfileDto {
-  @ApiPropertyOptional({ example: 'John', description: 'First name' })
+  @ApiPropertyOptional({ example: "John", description: "First name" })
   @IsString()
   @IsOptional()
   firstName?: string;
 
-  @ApiPropertyOptional({ example: 'Doe', description: 'Last name' })
+  @ApiPropertyOptional({ example: "Doe", description: "Last name" })
   @IsString()
   @IsOptional()
   lastName?: string;
 
   @ApiPropertyOptional({
-    example: 'https://example.com/photo.jpg',
-    description: 'Profile photo URL',
+    example: "https://example.com/photo.jpg",
+    description: "Profile photo URL",
   })
   @IsString()
   @IsOptional()
   photoUrl?: string;
 
   @ApiPropertyOptional({
-    example: 'Experienced childcare provider',
-    description: 'User bio',
+    example: "Experienced childcare provider",
+    description: "User bio",
   })
   @IsString()
   @IsOptional()
   bio?: string;
 
   @ApiPropertyOptional({
-    example: '123 Main Street',
-    description: 'Street address',
+    example: "123 Main Street",
+    description: "Street address",
   })
   @IsString()
   @IsOptional()
   address?: string;
 
-  @ApiPropertyOptional({ example: 'Lagos', description: 'City' })
+  @ApiPropertyOptional({ example: "Lagos", description: "City" })
   @IsString()
   @IsOptional()
   city?: string;
 
-  @ApiPropertyOptional({ example: 'Lagos State', description: 'State/Province' })
+  @ApiPropertyOptional({ example: "Lagos State", description: "State/Province" })
   @IsString()
   @IsOptional()
   state?: string;
 
-  @ApiPropertyOptional({ example: 'Nigeria', description: 'Country' })
+  @ApiPropertyOptional({ example: "Nigeria", description: "Country" })
   @IsString()
   @IsOptional()
   country?: string;
 
-  @ApiPropertyOptional({ example: 6.5244, description: 'Latitude coordinate' })
+  @ApiPropertyOptional({ example: 6.5244, description: "Latitude coordinate" })
   @IsNumber()
   @IsOptional()
   latitude?: number;
 
   @ApiPropertyOptional({
     example: 3.3792,
-    description: 'Longitude coordinate',
+    description: "Longitude coordinate",
   })
   @IsNumber()
   @IsOptional()
@@ -66,33 +66,33 @@ export class UpdateProfileDto {
 }
 
 export class CreateNannyProfileDto {
-  @ApiProperty({ example: 5, description: 'Years of experience' })
+  @ApiProperty({ example: 5, description: "Years of experience" })
   @IsNumber()
   @Min(0)
   experience: number;
 
-  @ApiProperty({ example: 2500, description: 'Hourly rate in NGN' })
+  @ApiProperty({ example: 2500, description: "Hourly rate in NGN" })
   @IsNumber()
   @Min(0)
   hourlyRate: number;
 
   @ApiProperty({
-    example: { monday: ['9:00-17:00'], tuesday: ['9:00-17:00'] },
-    description: 'Weekly availability schedule',
+    example: { monday: ["9:00-17:00"], tuesday: ["9:00-17:00"] },
+    description: "Weekly availability schedule",
   })
   availability: any;
 
   @ApiProperty({
-    example: ['Newborn care', 'Special needs'],
-    description: 'Childcare specialties',
+    example: ["Newborn care", "Special needs"],
+    description: "Childcare specialties",
     type: [String],
   })
   @IsArray()
   specialties: string[];
 
   @ApiPropertyOptional({
-    example: ['English', 'Yoruba'],
-    description: 'Languages spoken',
+    example: ["English", "Yoruba"],
+    description: "Languages spoken",
     type: [String],
   })
   @IsArray()
@@ -100,8 +100,8 @@ export class CreateNannyProfileDto {
   languages?: string[];
 
   @ApiPropertyOptional({
-    example: 'Passionate about childcare with CPR certification',
-    description: 'Professional bio',
+    example: "Passionate about childcare with CPR certification",
+    description: "Professional bio",
   })
   @IsString()
   @IsOptional()
@@ -109,7 +109,7 @@ export class CreateNannyProfileDto {
 
   @ApiPropertyOptional({
     example: 15,
-    description: 'Maximum travel radius in kilometers',
+    description: "Maximum travel radius in kilometers",
   })
   @IsNumber()
   @IsOptional()
@@ -118,8 +118,8 @@ export class CreateNannyProfileDto {
 
 export class CreateClientProfileDto {
   @ApiPropertyOptional({
-    example: 'Family of 4 with 2 young children',
-    description: 'Household information',
+    example: "Family of 4 with 2 young children",
+    description: "Household information",
   })
   @IsString()
   @IsOptional()
@@ -127,30 +127,30 @@ export class CreateClientProfileDto {
 }
 
 export class CreateChildDto {
-  @ApiProperty({ example: 'Emma', description: 'Child name' })
+  @ApiProperty({ example: "Emma", description: "Child name" })
   @IsString()
   name: string;
 
   @ApiProperty({
-    example: '2020-05-15',
-    description: 'Date of birth (ISO format)',
+    example: "2020-05-15",
+    description: "Date of birth (ISO format)",
   })
   @IsDateString()
   dateOfBirth: Date;
 
-  @ApiPropertyOptional({ example: 'Female', description: 'Gender' })
+  @ApiPropertyOptional({ example: "Female", description: "Gender" })
   @IsString()
   @IsOptional()
   gender?: string;
 
-  @ApiPropertyOptional({ example: 'Peanuts', description: 'Known allergies' })
+  @ApiPropertyOptional({ example: "Peanuts", description: "Known allergies" })
   @IsString()
   @IsOptional()
   allergies?: string;
 
   @ApiPropertyOptional({
-    example: 'None',
-    description: 'Special needs or requirements',
+    example: "None",
+    description: "Special needs or requirements",
   })
   @IsString()
   @IsOptional()

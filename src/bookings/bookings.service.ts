@@ -3,14 +3,14 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
-} from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+} from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
 import {
   CreateBookingDto,
   UpdateBookingStatusDto,
   StartBookingDto,
   EndBookingDto,
-} from './dto/booking.dto';
+} from "./dto/booking.dto";
 
 @Injectable()
 export class BookingsService {
@@ -30,8 +30,8 @@ export class BookingsService {
       where: { id: nannyId },
     });
 
-    if (!nanny || nanny.role !== 'NANNY') {
-      throw new NotFoundException('Nanny not found');
+    if (!nanny || nanny.role !== "NANNY") {
+      throw new NotFoundException("Nanny not found");
     }
 
     // Create booking
@@ -82,7 +82,7 @@ export class BookingsService {
   }
 
   async getBookings(userId: string, role: string) {
-    const where = role === 'NANNY' ? { nannyId: userId } : { clientId: userId };
+    const where = role === "NANNY" ? { nannyId: userId } : { clientId: userId };
 
     return this.prisma.booking.findMany({
       where,
@@ -112,14 +112,14 @@ export class BookingsService {
         },
         payment: true,
       },
-      orderBy: { startTime: 'desc' },
+      orderBy: { startTime: "desc" },
     });
   }
 
   async getUpcomingBookings(userId: string, role: string) {
     const where =
-      role === 'NANNY'
-        ? { nannyId: userId, startTime: { gte: new Date() }, status: 'ACCEPTED' }
+      role === "NANNY"
+        ? { nannyId: userId, startTime: { gte: new Date() }, status: "ACCEPTED" }
         : { clientId: userId, startTime: { gte: new Date() } };
 
     return this.prisma.booking.findMany({
@@ -149,7 +149,7 @@ export class BookingsService {
           },
         },
       },
-      orderBy: { startTime: 'asc' },
+      orderBy: { startTime: "asc" },
     });
   }
 
@@ -189,7 +189,7 @@ export class BookingsService {
         journal: {
           include: {
             entries: {
-              orderBy: { timestamp: 'desc' },
+              orderBy: { timestamp: "desc" },
             },
           },
         },
@@ -197,12 +197,12 @@ export class BookingsService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     // Verify user has access to this booking
     if (booking.clientId !== userId && booking.nannyId !== userId) {
-      throw new ForbiddenException('You do not have access to this booking');
+      throw new ForbiddenException("You do not have access to this booking");
     }
 
     return booking;
@@ -214,12 +214,12 @@ export class BookingsService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     // Verify user has permission to update status
     if (booking.clientId !== userId && booking.nannyId !== userId) {
-      throw new ForbiddenException('You do not have permission to update this booking');
+      throw new ForbiddenException("You do not have permission to update this booking");
     }
 
     // Business logic for status transitions
@@ -227,9 +227,9 @@ export class BookingsService {
 
     const updateData: any = { status };
 
-    if (status === 'CANCELLED') {
+    if (status === "CANCELLED") {
       if (!cancellationReason) {
-        throw new BadRequestException('Cancellation reason is required');
+        throw new BadRequestException("Cancellation reason is required");
       }
       updateData.cancelledAt = new Date();
       updateData.cancelledBy = userId;
@@ -239,8 +239,8 @@ export class BookingsService {
       }
     }
 
-    if (status === 'REJECTED' && !note) {
-      throw new BadRequestException('Note is required for rejection');
+    if (status === "REJECTED" && !note) {
+      throw new BadRequestException("Note is required for rejection");
     }
 
     return this.prisma.booking.update({
@@ -280,21 +280,21 @@ export class BookingsService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     if (booking.nannyId !== userId) {
-      throw new ForbiddenException('Only the nanny can start the booking');
+      throw new ForbiddenException("Only the nanny can start the booking");
     }
 
-    if (booking.status !== 'ACCEPTED') {
-      throw new BadRequestException('Booking must be accepted before starting');
+    if (booking.status !== "ACCEPTED") {
+      throw new BadRequestException("Booking must be accepted before starting");
     }
 
     return this.prisma.booking.update({
       where: { id: bookingId },
       data: {
-        status: 'IN_PROGRESS',
+        status: "IN_PROGRESS",
         actualStartTime: new Date(startDto.actualStartTime),
       },
     });
@@ -306,21 +306,21 @@ export class BookingsService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     if (booking.nannyId !== userId) {
-      throw new ForbiddenException('Only the nanny can end the booking');
+      throw new ForbiddenException("Only the nanny can end the booking");
     }
 
-    if (booking.status !== 'IN_PROGRESS') {
-      throw new BadRequestException('Booking must be in progress to end it');
+    if (booking.status !== "IN_PROGRESS") {
+      throw new BadRequestException("Booking must be in progress to end it");
     }
 
     return this.prisma.booking.update({
       where: { id: bookingId },
       data: {
-        status: 'COMPLETED',
+        status: "COMPLETED",
         actualEndTime: new Date(endDto.actualEndTime),
       },
     });

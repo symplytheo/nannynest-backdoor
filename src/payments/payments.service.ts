@@ -1,6 +1,6 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { PrismaService } from '../common/prisma.service';
-import { CreatePaymentDto, VerifyPaymentDto } from './dto/payment.dto';
+import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { PrismaService } from "../common/prisma.service";
+import { CreatePaymentDto } from "./dto/payment.dto";
 
 @Injectable()
 export class PaymentsService {
@@ -15,11 +15,11 @@ export class PaymentsService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     if (booking.clientId !== userId) {
-      throw new BadRequestException('Only the client can create payment for this booking');
+      throw new BadRequestException("Only the client can create payment for this booking");
     }
 
     // Check if payment already exists
@@ -28,7 +28,7 @@ export class PaymentsService {
     });
 
     if (existingPayment) {
-      throw new BadRequestException('Payment already exists for this booking');
+      throw new BadRequestException("Payment already exists for this booking");
     }
 
     // Generate payment reference
@@ -40,7 +40,7 @@ export class PaymentsService {
         bookingId,
         amount,
         tipAmount: tipAmount || 0,
-        status: 'PENDING',
+        status: "PENDING",
         paystackReference: reference,
       },
       include: {
@@ -67,14 +67,14 @@ export class PaymentsService {
     });
 
     if (!payment) {
-      throw new NotFoundException('Payment not found');
+      throw new NotFoundException("Payment not found");
     }
 
     // Update payment status to HELD (escrow)
     const updatedPayment = await this.prisma.payment.update({
       where: { id: payment.id },
       data: {
-        status: 'HELD',
+        status: "HELD",
         heldAt: new Date(),
       },
       include: {
@@ -82,12 +82,20 @@ export class PaymentsService {
       },
     });
 
+    // get client Id from booking
+
+    const userId = await this.prisma.booking
+      .findUnique({
+        where: { id: payment.bookingId },
+      })
+      .then((b) => b?.clientId || "");
+
     // Create transaction record
     await this.prisma.transaction.create({
       data: {
-        userId: payment.booking.clientId,
-        type: 'BOOKING_PAYMENT',
-        status: 'COMPLETED',
+        userId,
+        type: "BOOKING_PAYMENT",
+        status: "COMPLETED",
         amount: payment.amount,
         bookingId: payment.bookingId,
         paymentId: payment.id,
@@ -106,11 +114,11 @@ export class PaymentsService {
     });
 
     if (!payment) {
-      throw new NotFoundException('Payment not found');
+      throw new NotFoundException("Payment not found");
     }
 
-    if (payment.status !== 'HELD') {
-      throw new BadRequestException('Payment must be in HELD status to release');
+    if (payment.status !== "HELD") {
+      throw new BadRequestException("Payment must be in HELD status to release");
     }
 
     // Release payment to nanny's wallet
@@ -133,7 +141,7 @@ export class PaymentsService {
     const updatedPayment = await this.prisma.payment.update({
       where: { id: paymentId },
       data: {
-        status: 'RELEASED',
+        status: "RELEASED",
         releasedAt: new Date(),
       },
     });
@@ -142,8 +150,8 @@ export class PaymentsService {
     await this.prisma.transaction.create({
       data: {
         userId: payment.booking.nannyId,
-        type: 'BOOKING_PAYMENT',
-        status: 'COMPLETED',
+        type: "BOOKING_PAYMENT",
+        status: "COMPLETED",
         amount: payment.amount,
         bookingId: payment.bookingId,
         paymentId: payment.id,
@@ -173,7 +181,7 @@ export class PaymentsService {
           },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
   }
 
@@ -186,12 +194,12 @@ export class PaymentsService {
     });
 
     if (!payment) {
-      throw new NotFoundException('Payment not found');
+      throw new NotFoundException("Payment not found");
     }
 
     // Verify user has access
     if (payment.booking.clientId !== userId && payment.booking.nannyId !== userId) {
-      throw new BadRequestException('You do not have access to this payment');
+      throw new BadRequestException("You do not have access to this payment");
     }
 
     return payment;

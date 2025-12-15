@@ -1,9 +1,9 @@
-import { UserRole as PrismaUserRole } from '@prisma/client';
+import { UserRole as PrismaUserRole } from "@prisma/client";
 
 export enum UserRole {
-  NANNY = 'NANNY',
-  CLIENT = 'CLIENT',
-  ADMIN = 'ADMIN',
+  NANNY = "NANNY",
+  CLIENT = "CLIENT",
+  ADMIN = "ADMIN",
 }
 
 export interface JwtPayload {

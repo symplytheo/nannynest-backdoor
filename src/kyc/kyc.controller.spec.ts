@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { KycController } from './kyc.controller';
+import { Test, TestingModule } from "@nestjs/testing";
+import { KycController } from "./kyc.controller";
 
-describe('KycController', () => {
+describe("KycController", () => {
   let controller: KycController;
 
   beforeEach(async () => {
@@ -12,7 +12,7 @@ describe('KycController', () => {
     controller = module.get<KycController>(KycController);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });

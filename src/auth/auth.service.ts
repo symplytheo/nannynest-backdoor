@@ -1,17 +1,17 @@
-import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { ConfigService } from '@nestjs/config';
-import * as bcrypt from 'bcryptjs';
-import { PrismaService } from '../common/prisma.service';
-import { CreateUserDto, LoginDto } from './dto/auth.dto';
-import { AuthResponse, JwtPayload } from './interfaces/auth.interface';
+import { Injectable, UnauthorizedException, ConflictException } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import { ConfigService } from "@nestjs/config";
+import * as bcrypt from "bcryptjs";
+import { PrismaService } from "../common/prisma.service";
+import { CreateUserDto, LoginDto } from "./dto/auth.dto";
+import { AuthResponse, JwtPayload } from "./interfaces/auth.interface";
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
-    private configService: ConfigService,
+    private configService: ConfigService
   ) {}
 
   async register(createUserDto: CreateUserDto): Promise<AuthResponse> {
@@ -25,7 +25,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new ConflictException('User with this email or phone already exists');
+      throw new ConflictException("User with this email or phone already exists");
     }
 
     // Hash password
@@ -64,13 +64,13 @@ export class AuthService {
     });
 
     if (!user || !user.password) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException("Invalid credentials");
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException("Invalid credentials");
     }
 
     // Update last login
@@ -108,7 +108,7 @@ export class AuthService {
       user = await this.prisma.user.create({
         data: {
           email,
-          provider: 'GOOGLE',
+          provider: "GOOGLE",
           providerId,
           isVerified: true, // Google accounts are pre-verified
           profile: {
@@ -145,7 +145,7 @@ export class AuthService {
   async refreshToken(refreshToken: string): Promise<{ accessToken: string }> {
     try {
       const payload = this.jwtService.verify(refreshToken, {
-        secret: this.configService.get<string>('REFRESH_TOKEN_SECRET'),
+        secret: this.configService.get<string>("REFRESH_TOKEN_SECRET"),
       });
 
       const tokenRecord = await this.prisma.refreshToken.findUnique({
@@ -153,38 +153,38 @@ export class AuthService {
       });
 
       if (!tokenRecord || tokenRecord.expiresAt < new Date()) {
-        throw new UnauthorizedException('Invalid refresh token');
+        throw new UnauthorizedException("Invalid refresh token");
       }
 
       const accessToken = this.jwtService.sign(
         { sub: payload.sub, email: payload.email, role: payload.role },
         {
-          secret: this.configService.get<string>('JWT_SECRET'),
-          expiresIn: '15m',
-        },
+          secret: this.configService.get<string>("JWT_SECRET"),
+          expiresIn: "15m",
+        }
       );
 
       return { accessToken };
     } catch (error) {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedException("Invalid refresh token");
     }
   }
 
   private async generateTokens(
     userId: string,
     email: string,
-    role: string,
+    role: string
   ): Promise<{ accessToken: string; refreshToken: string }> {
     const payload = { sub: userId, email, role };
 
     const accessToken = this.jwtService.sign(payload, {
-      secret: this.configService.get<string>('JWT_SECRET'),
-      expiresIn: '15m',
+      secret: this.configService.get<string>("JWT_SECRET"),
+      expiresIn: "15m",
     });
 
     const refreshToken = this.jwtService.sign(payload, {
-      secret: this.configService.get<string>('REFRESH_TOKEN_SECRET'),
-      expiresIn: '7d',
+      secret: this.configService.get<string>("REFRESH_TOKEN_SECRET"),
+      expiresIn: "7d",
     });
 
     // Store refresh token

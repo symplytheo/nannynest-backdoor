@@ -1,6 +1,6 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { RequestPayoutDto, AddTipDto } from './dto/wallet.dto';
+import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import { RequestPayoutDto, AddTipDto } from "./dto/wallet.dto";
 
 @Injectable()
 export class WalletService {
@@ -30,7 +30,7 @@ export class WalletService {
   async getTransactions(userId: string) {
     return this.prisma.transaction.findMany({
       where: { userId },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       take: 100,
     });
   }
@@ -42,7 +42,7 @@ export class WalletService {
     const completedBookings = await this.prisma.booking.count({
       where: {
         nannyId: userId,
-        status: 'COMPLETED',
+        status: "COMPLETED",
       },
     });
 
@@ -54,8 +54,8 @@ export class WalletService {
     const monthlyTransactions = await this.prisma.transaction.findMany({
       where: {
         userId,
-        type: 'BOOKING_PAYMENT',
-        status: 'COMPLETED',
+        type: "BOOKING_PAYMENT",
+        status: "COMPLETED",
         createdAt: { gte: startOfMonth },
       },
     });
@@ -66,7 +66,7 @@ export class WalletService {
     const pendingPayments = await this.prisma.payment.findMany({
       where: {
         booking: { nannyId: userId },
-        status: 'HELD',
+        status: "HELD",
       },
     });
 
@@ -88,7 +88,7 @@ export class WalletService {
     const wallet = await this.getWallet(userId);
 
     if (Number(wallet.availableBalance) < amount) {
-      throw new BadRequestException('Insufficient balance');
+      throw new BadRequestException("Insufficient balance");
     }
 
     // Generate payout reference
@@ -103,7 +103,7 @@ export class WalletService {
         accountNumber,
         accountName,
         reference,
-        status: 'PENDING',
+        status: "PENDING",
       },
     });
 
@@ -119,8 +119,8 @@ export class WalletService {
     await this.prisma.transaction.create({
       data: {
         userId,
-        type: 'PAYOUT',
-        status: 'PENDING',
+        type: "PAYOUT",
+        status: "PENDING",
         amount: -amount, // Negative for withdrawal
         reference,
         description: `Payout to ${bankName} - ${accountNumber}`,
@@ -133,7 +133,7 @@ export class WalletService {
   async getPayouts(userId: string) {
     return this.prisma.payout.findMany({
       where: { nannyId: userId },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
   }
 
@@ -147,15 +147,15 @@ export class WalletService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     if (booking.clientId !== userId) {
-      throw new BadRequestException('Only the client can add tips');
+      throw new BadRequestException("Only the client can add tips");
     }
 
     if (!booking.payment) {
-      throw new BadRequestException('No payment exists for this booking');
+      throw new BadRequestException("No payment exists for this booking");
     }
 
     // Update payment with tip
@@ -186,8 +186,8 @@ export class WalletService {
     const transaction = await this.prisma.transaction.create({
       data: {
         userId: booking.nannyId,
-        type: 'TIP',
-        status: 'COMPLETED',
+        type: "TIP",
+        status: "COMPLETED",
         amount,
         bookingId,
         description: message || `Tip from booking ${bookingId}`,
@@ -195,7 +195,7 @@ export class WalletService {
     });
 
     return {
-      message: 'Tip added successfully',
+      message: "Tip added successfully",
       transaction,
     };
   }

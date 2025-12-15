@@ -3,9 +3,9 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
-} from '@nestjs/common';
-import { PrismaService } from '../common/prisma.service';
-import { CreateJournalEntryDto, UpdateJournalEntryDto } from './dto/journal.dto';
+} from "@nestjs/common";
+import { PrismaService } from "../common/prisma.service";
+import { CreateJournalEntryDto, UpdateJournalEntryDto } from "./dto/journal.dto";
 
 @Injectable()
 export class JournalService {
@@ -20,15 +20,15 @@ export class JournalService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     if (booking.nannyId !== userId) {
-      throw new ForbiddenException('Only the nanny can add journal entries');
+      throw new ForbiddenException("Only the nanny can add journal entries");
     }
 
-    if (booking.status !== 'IN_PROGRESS' && booking.status !== 'COMPLETED') {
-      throw new BadRequestException('Can only add entries for active or completed bookings');
+    if (booking.status !== "IN_PROGRESS" && booking.status !== "COMPLETED") {
+      throw new BadRequestException("Can only add entries for active or completed bookings");
     }
 
     // Get or create journal for booking
@@ -60,11 +60,11 @@ export class JournalService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     if (booking.clientId !== userId && booking.nannyId !== userId) {
-      throw new ForbiddenException('You do not have access to this booking journal');
+      throw new ForbiddenException("You do not have access to this booking journal");
     }
 
     // Get journal with entries
@@ -72,7 +72,7 @@ export class JournalService {
       where: { bookingId },
       include: {
         entries: {
-          orderBy: { timestamp: 'desc' },
+          orderBy: { timestamp: "desc" },
         },
       },
     });
@@ -94,11 +94,11 @@ export class JournalService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     if (booking.clientId !== userId && booking.nannyId !== userId) {
-      throw new ForbiddenException('You do not have access to this booking journal');
+      throw new ForbiddenException("You do not have access to this booking journal");
     }
 
     const journal = await this.prisma.careJournal.findUnique({
@@ -114,7 +114,7 @@ export class JournalService {
         journalId: journal.id,
         type,
       },
-      orderBy: { timestamp: 'desc' },
+      orderBy: { timestamp: "desc" },
     });
   }
 
@@ -131,11 +131,11 @@ export class JournalService {
     });
 
     if (!entry) {
-      throw new NotFoundException('Journal entry not found');
+      throw new NotFoundException("Journal entry not found");
     }
 
     if (entry.journal.booking.nannyId !== userId) {
-      throw new ForbiddenException('Only the nanny can update journal entries');
+      throw new ForbiddenException("Only the nanny can update journal entries");
     }
 
     return this.prisma.journalEntry.update({
@@ -157,17 +157,17 @@ export class JournalService {
     });
 
     if (!entry) {
-      throw new NotFoundException('Journal entry not found');
+      throw new NotFoundException("Journal entry not found");
     }
 
     if (entry.journal.booking.nannyId !== userId) {
-      throw new ForbiddenException('Only the nanny can delete journal entries');
+      throw new ForbiddenException("Only the nanny can delete journal entries");
     }
 
     await this.prisma.journalEntry.delete({
       where: { id: entryId },
     });
 
-    return { message: 'Entry deleted successfully' };
+    return { message: "Entry deleted successfully" };
   }
 }

@@ -6,15 +6,15 @@ import {
   OnGatewayDisconnect,
   MessageBody,
   ConnectedSocket,
-} from '@nestjs/websockets';
-import { Server, Socket } from 'socket.io';
-import { ChatService } from './chat.service';
-import { UseGuards } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+} from "@nestjs/websockets";
+import { Server, Socket } from "socket.io";
+import { ChatService } from "./chat.service";
+import { UseGuards } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
 
 @WebSocketGateway({
   cors: {
-    origin: '*',
+    origin: "*",
   },
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -25,14 +25,14 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   constructor(
     private chatService: ChatService,
-    private jwtService: JwtService,
+    private jwtService: JwtService
   ) {}
 
   async handleConnection(client: Socket) {
     try {
       // Extract token from handshake
       const token =
-        client.handshake.auth.token || client.handshake.headers.authorization?.split(' ')[1];
+        client.handshake.auth.token || client.handshake.headers.authorization?.split(" ")[1];
 
       if (!token) {
         client.disconnect();
@@ -57,7 +57,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       console.log(`Client connected: ${client.id}, User: ${userId}`);
     } catch (error) {
-      console.error('Connection error:', error);
+      console.error("Connection error:", error);
       client.disconnect();
     }
   }
@@ -77,30 +77,30 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
-  @SubscribeMessage('joinChat')
+  @SubscribeMessage("joinChat")
   async handleJoinChat(
     @MessageBody() data: { chatId: string; userId: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: Socket
   ) {
     const { chatId } = data;
     client.join(`chat:${chatId}`);
-    return { event: 'joinedChat', data: { chatId } };
+    return { event: "joinedChat", data: { chatId } };
   }
 
-  @SubscribeMessage('leaveChat')
+  @SubscribeMessage("leaveChat")
   async handleLeaveChat(
     @MessageBody() data: { chatId: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: Socket
   ) {
     const { chatId } = data;
     client.leave(`chat:${chatId}`);
-    return { event: 'leftChat', data: { chatId } };
+    return { event: "leftChat", data: { chatId } };
   }
 
-  @SubscribeMessage('sendMessage')
+  @SubscribeMessage("sendMessage")
   async handleMessage(
     @MessageBody() data: { chatId: string; userId: string; content: string; mediaUrls?: string[] },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: Socket
   ) {
     try {
       const { userId, chatId, content, mediaUrls } = data;
@@ -113,10 +113,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       });
 
       // Broadcast message to all users in the chat room
-      this.server.to(`chat:${chatId}`).emit('newMessage', message);
+      this.server.to(`chat:${chatId}`).emit("newMessage", message);
 
       // Send notification to other participants
-      const chat = await this.chatService['prisma'].chat.findUnique({
+      const chat = await this.chatService["prisma"].chat.findUnique({
         where: { id: chatId },
         include: { participants: true },
       });
@@ -127,53 +127,53 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
           .map((p) => p.userId);
 
         otherParticipants.forEach((participantId) => {
-          this.server.to(`user:${participantId}`).emit('messageNotification', {
+          this.server.to(`user:${participantId}`).emit("messageNotification", {
             chatId,
             message,
           });
         });
       }
 
-      return { event: 'messageSent', data: message };
+      return { event: "messageSent", data: message };
     } catch (error) {
-      return { event: 'error', data: { message: error.message } };
+      return { event: "error", data: { message: error.message } };
     }
   }
 
-  @SubscribeMessage('typing')
+  @SubscribeMessage("typing")
   async handleTyping(
     @MessageBody() data: { chatId: string; userId: string; isTyping: boolean },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: Socket
   ) {
     const { chatId, userId, isTyping } = data;
 
     // Broadcast typing indicator to other users in chat
-    client.to(`chat:${chatId}`).emit('userTyping', {
+    client.to(`chat:${chatId}`).emit("userTyping", {
       chatId,
       userId,
       isTyping,
     });
   }
 
-  @SubscribeMessage('markAsRead')
+  @SubscribeMessage("markAsRead")
   async handleMarkAsRead(
     @MessageBody() data: { chatId: string; userId: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: Socket
   ) {
     try {
       const { chatId, userId } = data;
       await this.chatService.markMessagesAsRead(userId, chatId);
 
       // Notify other participants that messages were read
-      this.server.to(`chat:${chatId}`).emit('messagesRead', {
+      this.server.to(`chat:${chatId}`).emit("messagesRead", {
         chatId,
         userId,
         timestamp: new Date(),
       });
 
-      return { event: 'markedAsRead', data: { chatId } };
+      return { event: "markedAsRead", data: { chatId } };
     } catch (error) {
-      return { event: 'error', data: { message: error.message } };
+      return { event: "error", data: { message: error.message } };
     }
   }
 

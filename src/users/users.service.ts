@@ -1,11 +1,11 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { PrismaService } from '../common/prisma.service';
+import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { PrismaService } from "../common/prisma.service";
 import {
   UpdateProfileDto,
   CreateNannyProfileDto,
   CreateClientProfileDto,
   CreateChildDto,
-} from './dto/user.dto';
+} from "./dto/user.dto";
 
 @Injectable()
 export class UsersService {
@@ -28,7 +28,7 @@ export class UsersService {
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
     const { password, ...userWithoutPassword } = user;
@@ -42,7 +42,7 @@ export class UsersService {
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
     if (user.profile) {
@@ -55,8 +55,8 @@ export class UsersService {
         data: {
           ...updateProfileDto,
           userId,
-          firstName: updateProfileDto.firstName || '',
-          lastName: updateProfileDto.lastName || '',
+          firstName: updateProfileDto.firstName || "",
+          lastName: updateProfileDto.lastName || "",
         },
       });
     }
@@ -68,11 +68,11 @@ export class UsersService {
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
-    if (user.role !== 'NANNY') {
-      throw new BadRequestException('User must have NANNY role');
+    if (user.role !== "NANNY") {
+      throw new BadRequestException("User must have NANNY role");
     }
 
     return this.prisma.nannyProfile.create({
@@ -96,11 +96,11 @@ export class UsersService {
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
-    if (user.role !== 'CLIENT') {
-      throw new BadRequestException('User must have CLIENT role');
+    if (user.role !== "CLIENT") {
+      throw new BadRequestException("User must have CLIENT role");
     }
 
     return this.prisma.clientProfile.create({
@@ -117,7 +117,7 @@ export class UsersService {
     });
 
     if (!clientProfile) {
-      throw new NotFoundException('Client profile not found');
+      throw new NotFoundException("Client profile not found");
     }
 
     return this.prisma.child.create({
@@ -139,7 +139,7 @@ export class UsersService {
     radius?: number;
   }) {
     const where: any = {
-      role: 'NANNY',
+      role: "NANNY",
       isActive: true,
       nannyProfile: {
         isAvailable: true,
@@ -150,7 +150,7 @@ export class UsersService {
       where.profile = {
         city: {
           contains: filters.city,
-          mode: 'insensitive',
+          mode: "insensitive",
         },
       };
     }
@@ -182,15 +182,15 @@ export class UsersService {
 
     if (filters.minExperience !== undefined) {
       filteredNannies = filteredNannies.filter(
-        (nanny) => (nanny.nannyProfile?.experience || 0) >= filters.minExperience!,
+        (nanny) => (nanny.nannyProfile?.experience || 0) >= filters.minExperience!
       );
     }
 
     if (filters.specialties && filters.specialties.length > 0) {
       filteredNannies = filteredNannies.filter((nanny) =>
         filters.specialties!.some((specialty) =>
-          nanny.nannyProfile?.specialties.includes(specialty),
-        ),
+          nanny.nannyProfile?.specialties.includes(specialty)
+        )
       );
     }
 

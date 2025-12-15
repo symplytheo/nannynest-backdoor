@@ -1,6 +1,6 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { PrismaService } from '../common/prisma.service';
-import { CreateKYCDto, UploadDocumentDto } from './dto/kyc.dto';
+import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { PrismaService } from "../common/prisma.service";
+import { CreateKYCDto, UploadDocumentDto } from "./dto/kyc.dto";
 
 @Injectable()
 export class KycService {
@@ -12,11 +12,11 @@ export class KycService {
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
-    if (user.role !== 'NANNY') {
-      throw new BadRequestException('KYC is only required for nannies');
+    if (user.role !== "NANNY") {
+      throw new BadRequestException("KYC is only required for nannies");
     }
 
     return this.prisma.kYC.create({
@@ -33,7 +33,7 @@ export class KycService {
     });
 
     if (!kyc) {
-      throw new NotFoundException('KYC record not found. Please create KYC first.');
+      throw new NotFoundException("KYC record not found. Please create KYC first.");
     }
 
     return this.prisma.kYCDocument.create({
@@ -53,7 +53,7 @@ export class KycService {
     });
 
     if (!kyc) {
-      throw new NotFoundException('KYC record not found');
+      throw new NotFoundException("KYC record not found");
     }
 
     return kyc;
@@ -63,7 +63,7 @@ export class KycService {
     return this.prisma.kYC.update({
       where: { userId },
       data: {
-        status: 'UNDER_REVIEW',
+        status: "UNDER_REVIEW",
       },
     });
   }

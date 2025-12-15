@@ -1,10 +1,10 @@
-import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ChatService } from './chat.service';
-import { ChatGateway } from './chat.gateway';
-import { ChatController } from './chat.controller';
-import { CommonModule } from '../common/common.module';
+import { Module } from "@nestjs/common";
+import { JwtModule } from "@nestjs/jwt";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+import { ChatService } from "./chat.service";
+import { ChatGateway } from "./chat.gateway";
+import { ChatController } from "./chat.controller";
+import { CommonModule } from "../common/common.module";
 
 @Module({
   imports: [
@@ -13,8 +13,8 @@ import { CommonModule } from '../common/common.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '15m' },
+        secret: configService.get<string>("JWT_SECRET"),
+        signOptions: { expiresIn: "15m" },
       }),
     }),
   ],

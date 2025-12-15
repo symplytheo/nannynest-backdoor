@@ -1,6 +1,6 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
-import { PrismaService } from '../common/prisma.service';
-import { SendMessageDto, CreateChatDto } from './dto/chat.dto';
+import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
+import { PrismaService } from "../common/prisma.service";
+import { SendMessageDto, CreateChatDto } from "./dto/chat.dto";
 
 @Injectable()
 export class ChatService {
@@ -15,11 +15,11 @@ export class ChatService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     if (booking.clientId !== userId && booking.nannyId !== userId) {
-      throw new ForbiddenException('You do not have access to this booking');
+      throw new ForbiddenException("You do not have access to this booking");
     }
 
     // Check if chat already exists
@@ -69,12 +69,12 @@ export class ChatService {
     });
 
     if (!chat) {
-      throw new NotFoundException('Chat not found');
+      throw new NotFoundException("Chat not found");
     }
 
     const isParticipant = chat.participants.some((p) => p.userId === userId);
     if (!isParticipant) {
-      throw new ForbiddenException('You are not a participant in this chat');
+      throw new ForbiddenException("You are not a participant in this chat");
     }
 
     // Create message
@@ -115,12 +115,12 @@ export class ChatService {
     });
 
     if (!chat) {
-      throw new NotFoundException('Chat not found');
+      throw new NotFoundException("Chat not found");
     }
 
     const isParticipant = chat.participants.some((p) => p.userId === userId);
     if (!isParticipant) {
-      throw new ForbiddenException('You are not a participant in this chat');
+      throw new ForbiddenException("You are not a participant in this chat");
     }
 
     // Get messages with pagination
@@ -128,7 +128,7 @@ export class ChatService {
       where: { chatId },
       take: limit,
       ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       include: {
         sender: {
           select: {
@@ -166,7 +166,7 @@ export class ChatService {
         },
         messages: {
           take: 1,
-          orderBy: { createdAt: 'desc' },
+          orderBy: { createdAt: "desc" },
           include: {
             sender: {
               select: {
@@ -186,7 +186,7 @@ export class ChatService {
           },
         },
       },
-      orderBy: { updatedAt: 'desc' },
+      orderBy: { updatedAt: "desc" },
     });
 
     // Add unread count for each chat
@@ -209,7 +209,7 @@ export class ChatService {
           unreadCount,
           lastMessage: chat.messages[0] || null,
         };
-      }),
+      })
     );
 
     return chatsWithUnreadCount;
@@ -225,12 +225,12 @@ export class ChatService {
     });
 
     if (!chat) {
-      throw new NotFoundException('Chat not found');
+      throw new NotFoundException("Chat not found");
     }
 
     const participant = chat.participants.find((p) => p.userId === userId);
     if (!participant) {
-      throw new ForbiddenException('You are not a participant in this chat');
+      throw new ForbiddenException("You are not a participant in this chat");
     }
 
     // Update all unread messages from other users
@@ -252,7 +252,7 @@ export class ChatService {
       data: { lastReadAt: new Date() },
     });
 
-    return { message: 'Messages marked as read' };
+    return { message: "Messages marked as read" };
   }
 
   async getChatByBookingId(userId: string, bookingId: string) {
@@ -262,11 +262,11 @@ export class ChatService {
     });
 
     if (!booking) {
-      throw new NotFoundException('Booking not found');
+      throw new NotFoundException("Booking not found");
     }
 
     if (booking.clientId !== userId && booking.nannyId !== userId) {
-      throw new ForbiddenException('You do not have access to this booking');
+      throw new ForbiddenException("You do not have access to this booking");
     }
 
     // Get or create chat
@@ -301,17 +301,17 @@ export class ChatService {
     });
 
     if (!message) {
-      throw new NotFoundException('Message not found');
+      throw new NotFoundException("Message not found");
     }
 
     if (message.senderId !== userId) {
-      throw new ForbiddenException('You can only delete your own messages');
+      throw new ForbiddenException("You can only delete your own messages");
     }
 
     await this.prisma.message.delete({
       where: { id: messageId },
     });
 
-    return { message: 'Message deleted successfully' };
+    return { message: "Message deleted successfully" };
   }
 }

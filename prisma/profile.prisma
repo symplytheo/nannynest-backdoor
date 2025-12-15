@@ -1,71 +1,71 @@
 // Profile Schema
 
 model Profile {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   firstName String
   lastName  String
   photoUrl  String?
-  bio       String?  @db.Text
+  bio       String? @db.Text
   address   String?
   city      String?
   state     String?
-  country   String?  @default("Nigeria")
-  
+  country   String? @default("Nigeria")
+
   latitude  Float?
   longitude Float?
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   @@index([userId])
   @@map("profiles")
 }
 
 model NannyProfile {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  experience    Int      // Years of experience
-  hourlyRate    Decimal  @db.Decimal(10, 2)
-  availability  Json     // Store as JSON: { "monday": ["9:00-17:00"], ... }
-  specialties   String[] // ["Newborn care", "Special needs", etc.]
-  languages     String[] @default(["English"])
-  bio           String?  @db.Text
-  
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  experience   Int // Years of experience
+  hourlyRate   Decimal  @db.Decimal(10, 2)
+  availability Json // Store as JSON: { "monday": ["9:00-17:00"], ... }
+  specialties  String[] // ["Newborn care", "Special needs", etc.]
+  languages    String[] @default(["English"])
+  bio          String?  @db.Text
+
   maxTravelRadius Int @default(10) // km
-  
+
   isAvailable   Boolean @default(true)
   totalBookings Int     @default(0)
-  
+
   // Ratings
   averageRating Decimal? @db.Decimal(3, 2)
   totalReviews  Int      @default(0)
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   @@index([userId])
   @@index([isAvailable])
   @@map("nanny_profiles")
 }
 
 model ClientProfile {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   householdInfo String? @db.Text
-  
+
   // Children info
-  children      Child[]
-  
+  children Child[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   @@index([userId])
   @@map("client_profiles")
 }
@@ -74,16 +74,16 @@ model Child {
   id              String        @id @default(cuid())
   clientProfileId String
   clientProfile   ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
-  
-  name        String
-  dateOfBirth DateTime
-  gender      String?
-  allergies   String?
+
+  name         String
+  dateOfBirth  DateTime
+  gender       String?
+  allergies    String?
   specialNeeds String?  @db.Text
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   @@index([clientProfileId])
   @@map("children")
 }
